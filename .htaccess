@@ -85,6 +85,13 @@ AddType image/svg+xml             .svg
     RewriteRule ^wp-json(/.*)?$                           - [G,L]
     RewriteRule ^wp-(admin|includes)(/.*)?$               - [G,L]
     RewriteRule ^wp-content/(themes|plugins|cache)(/.*)?$ - [G,L]
+    # Köhnə şəkil ünvanları: `/wp-content/uploads/...` və `/assets/img/...`
+    # EYNİ faylı iki ünvanda 200 ilə verirdi (yoxlanıldı: about2.jpg hər iki
+    # ünvanda 31 298 bayt, eyni md5) — yəni hər köhnə şəkil dublikat idi.
+    # 301 köhnə linkləri sındırmır, sadəcə kanonik nüsxəyə yönəldir.
+    # Fayl mövcud olduğu üçün bu qayda aşağıdaki `-f` ötürməsindən ƏVVƏL
+    # durmalıdır, yoxsa heç vaxt işləməz.
+    RewriteRule ^wp-content/uploads/(.*)$ /assets/img/$1 [R=301,L]
 
     # Mövcud fayl və qovluqlar (admin, assets) toxunulmaz
     RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -214,9 +221,16 @@ ErrorDocument 404 /404.php
     ExpiresActive On
     ExpiresByType text/css               "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
+    # `text/javascript` ƏLAVƏ EDİLDİ. ExpiresByType CAVABIN tipinə baxır,
+    # server isə .js üçün `text/javascript` göndərir — `application/javascript`
+    # qaydası heç vaxt uyğun gəlmirdi və JS cəmi 4 saat keşlənirdi (CSS isə
+    # `text/css` ilə uyğun gəldiyi üçün düzgün 1 ay alırdı). 06.12.2026.
+    ExpiresByType text/javascript        "access plus 1 month"
     ExpiresByType image/jpeg             "access plus 6 months"
     ExpiresByType image/png              "access plus 6 months"
     ExpiresByType image/svg+xml          "access plus 6 months"
+    ExpiresByType image/webp             "access plus 6 months"
+    ExpiresByType image/avif             "access plus 6 months"
 </IfModule>
 
 <IfModule mod_deflate.c>
@@ -237,6 +251,17 @@ ErrorDocument 404 /404.php
 # TƏHLÜKƏSİZLİK BAŞLIQLARI
 # ---------------------------------------------------------------
 <IfModule mod_headers.c>
+    # Admin paneli indeksə DÜŞMƏMƏLİDİR.
+    # robots.txt-dəki `Disallow: /admin/` bunun üçün KİFAYƏT DEYİL: o, yalnız
+    # taramanı dayandırır, indeksləşdirməni yox — Google özü yazır ki, səhifəni
+    # indeksdən kənarda saxlamaq üçün robots.txt yanlış vasitədir, çünki kənar
+    # keçid tapılsa ünvan yenə indeksə düşə bilər. 06.12.2026-da yoxlanıldı:
+    # /admin/index.php?section=login 200 verir, `noindex` isə heç yerdə yoxdur.
+    # Qeyd: robots.txt-dəki qadağa saxlanılır (tarama büdcəsi üçün), lakin
+    # bu başlıq onu oxuya bilməyən robotlar üçün də işləyir.
+    SetEnvIf Request_URI "^/admin(/|$)" ADMIN_AREA=1
+    Header always set X-Robots-Tag "noindex, nofollow" env=ADMIN_AREA
+
     # MIME növünün təxmin edilməsi bağlıdır
     Header always set X-Content-Type-Options "nosniff"
     # Saytın başqa domendə çərçivəyə salınması (clickjacking) bağlıdır

@@ -643,7 +643,12 @@ function json_ld(array $extra = []): string {
     ]));
 
     $org = [
-        '@type'       => 'ProfessionalService',
+        /* `ProfessionalService` DEYİL: schema.org onu köhnəlmiş sayır —
+           «The general ProfessionalService type for local businesses was
+           deprecated due to confusion with Service». `LocalBusiness` eyni
+           iyerarxiyada, dəstəklənən və Google-un sənədləşdirdiyi növdür.
+           `@id` dəyişmir, ona görə `author`/`publisher` istinadları qalır. */
+        '@type'       => 'LocalBusiness',
         '@id'         => $orgId,
         'name'        => cms_text('site_name', SITE_NAME),
         'url'         => $home,
@@ -656,7 +661,16 @@ function json_ld(array $extra = []): string {
         'address'     => [
             '@type'           => 'PostalAddress',
             'streetAddress'   => (string)($CONTACT['address'] ?? ''),
-            'addressLocality' => (string)($CONTACT['city'] ?? 'Bakı'),
+            /* `addressLocality` yalnız YAŞAYIŞ MƏNTƏQƏSİNİN ADIdır.
+               Saytda ziyarətçiyə «Bakı şəhəri» / «город Баку» göstərilir və
+               orada bu təbii səslənir, lakin nişanda «şəhər» sözü adın bir
+               hissəsi kimi oxunur. Ona görə göstərilən mətnə toxunmadan
+               yalnız burada təmizlənir. */
+            'addressLocality' => (static function (string $c): string {
+                $c = trim(preg_replace('~\s*(şəhəri|shehri|city)\s*$~ui', '', $c));
+                $c = trim(preg_replace('~^\s*(город|г\.)\s*~ui', '', $c));
+                return $c !== '' ? $c : 'Bakı';
+            })((string)($CONTACT['city'] ?? 'Bakı')),
             'addressCountry'  => 'AZ',
         ],
         'areaServed'  => ['@type' => 'Country', 'name' => 'Azerbaijan'],

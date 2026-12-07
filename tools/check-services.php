@@ -6,7 +6,7 @@
  *   · canonical səhifənin özünə işarə edir
  *   · gövdə blokları render olunub (## -> <h2>, kartlar, siyahılar)
  *   · gövdədəki hər daxili keçid 200 qaytarır
- *   · FAQ bloku görünür və FAQPage nişanı ona uyğundur
+ *   · FAQ bloku görünür (FAQPage nişanı QƏSDƏN yoxdur — aşağıdaki şərhə bax)
  *     (Google nişanın səhifədə görünən məzmunla üst-üstə düşməsini tələb edir)
  *   · həll olunmamış SVC:/ART: açarı qalmayıb
  *
@@ -85,20 +85,20 @@ foreach ($rows as $r) {
         }
     }
 
-    /* FAQ: blok və nişan */
+    /* FAQ: yalnız GÖRÜNƏN blok yoxlanılır.
+       FAQPage nişanı 06.12.2026-da qəsdən silindi — Google FAQ genişlənmiş
+       nəticəsini 07.05.2026-da axtarışdan çıxarıb və sənədini silib, yəni
+       nişan heç nə vermirdi (bax xeber.php-dəki şərh). Bu yoxlama əvvəl
+       nişanın MÖVCUDLUĞUNU tələb edirdi; indi əksinə, qayıtmadığını yoxlayır,
+       ki kimsə onu «çatışmır» sanıb geri qoymasın. */
     $faq = cms_faq_parse((string)($r['faq'] ?? ''));
     $det = preg_match_all('~<details~i', $html);
     if ($faq) {
         if ($det !== count($faq)) $p[] = 'FAQ blok sayı uyğun deyil (' . count($faq) . " / $det)";
         if (!preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $html, $m)) {
             $p[] = 'ld+json yoxdur';
-        } else {
-            $ld = json_decode(trim($m[1]), true);
-            $qn = 0;
-            foreach (($ld['@graph'] ?? []) as $n)
-                if (($n['@type'] ?? '') === 'FAQPage') $qn = count($n['mainEntity'] ?? []);
-            if ($qn === 0)              $p[] = 'FAQPage nişanı yoxdur';
-            elseif ($qn !== count($faq)) $p[] = "FAQPage sual sayı fərqlidir (" . count($faq) . " / $qn)";
+        } elseif (str_contains($html, 'FAQPage')) {
+            $p[] = 'FAQPage nişanı GERİ QAYIDIB — Google bu imkanı silib, nişan çıxarılmalıdır';
         }
     } else {
         $warn++;

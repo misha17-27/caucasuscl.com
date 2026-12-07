@@ -43,22 +43,12 @@ $page_ld = [
     ]),
 ];
 
-/* FAQPage — Google genişlənmiş nəticədə sualları göstərə bilər.
-   Nişan yalnız səhifədə HƏQİQƏTƏN görünən suallara verilir (Google tələbi),
-   ona görə eyni massivdən həm nişan, həm də blok qurulur. */
-$__faqLd = cms_faq_parse((string)($s['faq'] ?? ''));
-if ($__faqLd) {
-    $page_ld[] = [
-        '@type' => 'FAQPage',
-        'mainEntity' => array_map(static function (array $f): array {
-            return [
-                '@type' => 'Question',
-                'name'  => $f['q'],
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
-            ];
-        }, $__faqLd),
-    ];
-}
+/* FAQPage nişanı QƏSDƏN YOXDUR — bax xeber.php-dəki geniş şərh.
+   Qısası: Google FAQ genişlənmiş nəticəsini 07.05.2026-da axtarışdan çıxarıb
+   və 15.06.2026-da sənədini silib, yəni nişan heç nə vermir.
+   Səhifədə GÖRÜNƏN sual-cavab bloku saxlanılır — o, oxucu üçün dəyərlidir
+   və adi mətn parçası kimi onsuz da axtarışa düşə bilir; onu aşağıdaki
+   şablon hissəsi `cms_faq_parse()` ilə özü qurur. */
 require __DIR__ . '/includes/header.php';
 
 // Qonşu xidmətlər (əvvəlki / növbəti)

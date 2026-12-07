@@ -39,12 +39,21 @@ $page_desc  = trim((string)($n['meta_desc'] ?? '')) !== '' ? $n['meta_desc'] : e
    kart — bütün xəbərlər üçün ümumi şəkil paylaşımda zəif görünür. */
 $__cover = trim((string)($n['image'] ?? ''));
 if ($__cover !== '' && is_file(__DIR__ . '/assets/img/' . $__cover)) $page_image = $__cover;
-$__isQA = trim((string)($n['question'] ?? '')) !== '';
-$__body = trim((string)($n['body'] ?? ''));
 $page_ld = [
     [
-        '@type'            => 'NewsArticle',
-        'headline'         => clip_words((string)$n['title'], 110),
+        /* Öz izah məqalələrimiz `Article`, Komitənin tarixli xəbər təkrarları
+           isə `NewsArticle`. Google ikisi arasında davranış fərqi sənədləşdirmir,
+           yəni bu, dəqiqlik məsələsidir, nasazlıq deyil — lakin eyni `is_own`
+           bayrağı onsuz da müəllifi ayırır, ona görə növ də onunla gedir. */
+        '@type'            => news_is_own($n) ? 'Article' : 'NewsArticle',
+        /* Başlıq TAM verilir — H1 ilə eyni.
+           25.11.2026-da bura 110 simvolluq kəsmə qoyulmuşdu və mənbə kimi
+           Google göstərilmişdi. 06.12.2026-da yoxlanıldı: Google-un cari
+           Article sənədində `headline` üçün heç bir simvol həddi YOXDUR —
+           o rəqəm AMP dövründən qalıb. Kəsmə altı başlığı cümlənin ortasında
+           qırıb nişana «…» yazırdı; nişanda yarımçıq mətn Google-un özünün
+           kəsməsindən pisdir, çünki məlumat elə belə saxlanılır. */
+        'headline'         => (string)$n['title'],
         'description'      => excerpt((string)$n['excerpt'], 300),
         'datePublished'    => (string)$n['date'],
         /* `dateModified` dərc tarixi ilə eyni yazılırdı — yəni nişan da
@@ -54,7 +63,22 @@ $page_ld = [
                                 ? (string)$n['updated'] : (string)$n['date'],
         'inLanguage'       => LANG,
         'image'            => [og_image($__cover)['url']],
-        'author'           => ['@id' => site_origin() . '/#org'],
+        /* MÜƏLLİF və NAŞİR eyni olmamalıdır.
+           06.12.2026-a qədər hər iki sahə `#org`-a, yəni bizə işarə edirdi —
+           189 xəbərin hamısında. Bu, Dövlət Gömrük Komitəsindən TƏKRAR DƏRC
+           olunan materialları da bizim yazdığımız kimi göstərirdi, halbuki
+           onların müəllifi Komitədir, biz isə yalnız naşiriк.
+           `is_own` bayrağı bu fərqi onsuz da saxlayır (bax [[caucasuscl-articles]]),
+           ona görə müəllif həmin bayraqdan qurulur. Google: naşirin adını
+           müəllif sahəsinə yazma, onun üçün `publisher` var. */
+        'author'           => news_is_own($n)
+            ? ['@id' => site_origin() . '/#org']
+            : ['@type' => 'Organization',
+               'name'  => ['az' => 'Azərbaycan Respublikasının Dövlət Gömrük Komitəsi',
+                           'ru' => 'Государственный таможенный комитет Азербайджанской Республики',
+                           'en' => 'State Customs Committee of the Republic of Azerbaijan'][LANG]
+                          ?? 'Azərbaycan Respublikasının Dövlət Gömrük Komitəsi',
+               'url'   => 'https://customs.gov.az/'],
         'publisher'        => ['@id' => site_origin() . '/#org'],
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => abs_url(url('/xeberler/' . $slug))],
     ],
@@ -72,8 +96,11 @@ if (!empty($n['video'])) {
     $vid = (string)$n['video'];
     $page_ld[] = [
         '@type'        => 'VideoObject',
-        'name'         => clip_words((string)$n['title'], 110),
-        'description'  => excerpt((string)($n['question'] ?: $n['excerpt']), 300),
+        'name'         => (string)$n['title'],
+        /* Təsvir başlığı təkrarlamamalıdır: bu səhifələrdə `question` çox vaxt
+           başlığın eynisidir, onda çıxarışa keçirik. */
+        'description'  => excerpt((string)(((string)$n['question'] !== '' && $n['question'] !== $n['title'])
+                                            ? $n['question'] : $n['excerpt']), 300),
         'thumbnailUrl' => ['https://i.ytimg.com/vi/' . rawurlencode($vid) . '/hqdefault.jpg'],
         'uploadDate'   => (string)$n['date'],
         'embedUrl'     => 'https://www.youtube.com/embed/' . rawurlencode($vid),
@@ -82,17 +109,20 @@ if (!empty($n['video'])) {
     ];
 }
 
-/* Sual-cavab formatındakı xəbərlər üçün FAQ nişanı */
-if ($__isQA && $__body !== '') {
-    $page_ld[] = [
-        '@type' => 'FAQPage',
-        'mainEntity' => [[
-            '@type' => 'Question',
-            'name'  => clip_words((string)$n['question'], 300),
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => excerpt($__body, 900)],
-        ]],
-    ];
-}
+/* FAQPage nişanı QƏSDƏN YOXDUR.
+ *
+ * O, burada 12.11.2026-da «Google genişlənmiş nəticədə sualı göstərə bilər»
+ * gözləntisi ilə əlavə edilmişdi. 06.12.2026-da yoxlanıldı və gözlənti artıq
+ * yanlışdır: Google FAQ genişlənmiş nəticəsini 07.05.2026-da axtarışdan
+ * tamamilə ÇIXARIB, 15.06.2026-da isə sənədini silib — indi
+ * developers.google.com/search/docs/appearance/structured-data/faqpage
+ * ünvanı 301 ilə dəyişiklik jurnalına yönləndirir. Qadağa yoxdur, sadəcə
+ * heç nə vermir, yəni saxlamaq ölü kod deməkdir.
+ *
+ * Sualın özü səhifədə H1 kimi, cavab isə məqalənin gövdəsi kimi onsuz da var —
+ * yəni nişan heç bir ƏLAVƏ məlumat da daşımırdı. Üstəlik `Answer.text` xam
+ * mini-formatı (`##`, `**`) verirdi, yəni oxucunun GÖRMƏDİYİ mətni.
+ */
 require __DIR__ . '/includes/header.php';
 
 $others = array_filter($NEWS, static fn($k) => $k !== $slug, ARRAY_FILTER_USE_KEY);
