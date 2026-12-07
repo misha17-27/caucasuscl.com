@@ -58,7 +58,7 @@ require __DIR__ . '/includes/header.php';
         <article class="svc reveal">
           <a class="svc-img" href="<?= e(url('/xidmetler/' . $slug)) ?>">
             <span class="svc-no"><?= e($s['no']) ?></span>
-            <img src="<?= e(img($s['img'])) ?>"<?= img_attrs($s['img']) ?> alt="<?= e($s['title']) ?>" loading="lazy">
+            <?= picture($s['img'], (string)$s['title'], ['loading' => 'lazy', 'decoding' => 'async']) ?>
           </a>
           <div class="svc-body">
             <h3><a href="<?= e(url('/xidmetler/' . $slug)) ?>"><?= e($s['title']) ?></a></h3>

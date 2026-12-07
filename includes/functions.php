@@ -426,6 +426,55 @@ function img_attrs(string $file): string {
     return $cache[$file];
 }
 
+/**
+ * Şəklin WebP variantının ünvanı — yoxdursa boş sətir.
+ *
+ * Fayllar `tools/make-webp.php` ilə əvvəlcədən qurulur (layihədə build addımı
+ * yoxdur, Cloudflare Polish isə Pro plan tələb edir və sönülüdür).
+ */
+function img_webp(string $file, string $suffix = ''): string {
+    static $cache = [];
+    $file = ltrim($file, '/');
+    if ($file === '') return '';
+    $key = $file . '|' . $suffix;
+    if (!array_key_exists($key, $cache)) {
+        $webp = preg_replace('~\.jpe?g$~i', $suffix . '.webp', $file);
+        $cache[$key] = ($webp !== null && $webp !== $file
+                        && is_file(dirname(__DIR__) . '/assets/img/' . $webp))
+            ? $webp : '';
+    }
+    return $cache[$key];
+}
+
+/**
+ * `<picture>` bloku: WebP varsa onu verir, JPEG isə fallback olaraq qalır.
+ *
+ * 06.12.2026-da əlavə olundu. Ölçmə: xidmət şəkilləri 1600×1000 JPEG idi
+ * (cəmi 1 731 KiB), səhifədə isə 337×211 göstərilir — WebP-yə çevirmə həmin
+ * yeddi faylı 283 KiB-a endirdi. Orijinal JPEG silinmir: o, həm fallback,
+ * həm də köhnə `/wp-content/uploads/...` keçidlərinin hədəfidir.
+ *
+ * `$attr` — `<img>`-ə əlavə atributlar, məsələn `loading` və `fetchpriority`.
+ * Ölçü atributları (`width`/`height`) həmişə əlavə olunur: onlar CLS-i sıfırda
+ * saxlayır və nisbət eyni olduğu üçün WebP-yə də uyğun gəlir.
+ */
+function picture(string $file, string $alt, array $attr = []): string {
+    $file = ltrim($file, '/');
+    if ($file === '') return '';
+    $a = '';
+    foreach ($attr as $k => $v) {
+        if ($v === null || $v === false) continue;
+        $a .= ' ' . $k . '="' . e((string)$v) . '"';
+    }
+    $img = '<img src="' . e(img($file)) . '"' . img_attrs($file)
+         . ' alt="' . e($alt) . '"' . $a . '>';
+
+    $webp = img_webp($file);
+    if ($webp === '') return $img;
+
+    return '<picture><source type="image/webp" srcset="' . e(img($webp)) . '">' . $img . '</picture>';
+}
+
 /** Aktiv menyu bölməsi */
 function is_active(string $key): bool {
     return (defined('PAGE_KEY') ? PAGE_KEY : '') === $key;

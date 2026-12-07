@@ -60,15 +60,28 @@
     if (ev.key === 'Escape') closeLangs(null);
   });
 
-  /* ---- Hero slayder ---- */
+  /* ---- Hero slayder ----
+     Birinci slayd HTML-də real <img>-dir (LCP üçün, bax index.php).
+     Qalanlarının fonu YALNIZ `load`-dan sonra qoşulur: əks halda üç şəkil
+     eyni anda yüklənib birinci slaydın zolağını oğurlayırdı (736 KiB).
+     Dar ekranda kiçik variant götürülür. */
   var slides = [].slice.call(document.querySelectorAll('.hero-bg i'));
   if (slides.length > 1) {
-    var si = 0;
-    setInterval(function () {
-      slides[si].classList.remove('on');
-      si = (si + 1) % slides.length;
-      slides[si].classList.add('on');
-    }, 6000);
+    var small = window.matchMedia && window.matchMedia('(max-width:700px)').matches;
+    var armSlides = function () {
+      slides.forEach(function (el) {
+        var src = (small && el.getAttribute('data-bg-sm')) || el.getAttribute('data-bg');
+        if (src) { el.style.backgroundImage = 'url("' + src + '")'; el.removeAttribute('data-bg'); }
+      });
+      var si = 0;
+      setInterval(function () {
+        slides[si].classList.remove('on');
+        si = (si + 1) % slides.length;
+        slides[si].classList.add('on');
+      }, 6000);
+    };
+    if (document.readyState === 'complete') setTimeout(armSlides, 400);
+    else window.addEventListener('load', function () { setTimeout(armSlides, 400); });
   }
 
   /* ---- Skrol animasiyaları ---- */

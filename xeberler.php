@@ -28,7 +28,7 @@ require __DIR__ . '/includes/header.php';
       <?php foreach ($NEWS as $slug => $n): ?>
         <article class="news reveal">
           <a class="news-img" href="<?= e(url('/xeberler/' . $slug)) ?>">
-            <?php $__c = news_cover($n); ?><img src="<?= e(img($__c)) ?>"<?= img_attrs($__c) ?> alt="<?= e($n['title']) ?>" loading="lazy">
+            <?php $__c = news_cover($n); ?><?= picture($__c, (string)$n['title'], ['loading' => 'lazy', 'decoding' => 'async']) ?>
           </a>
           <div class="news-body">
             <span class="tag"><?= e(t(news_is_own($n) ? 'news.tag.article' : 'news.tag')) ?></span>

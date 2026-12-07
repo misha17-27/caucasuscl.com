@@ -73,7 +73,7 @@ $next = $i < count($keys) - 1 ? $keys[$i + 1] : null;
 <section class="sec">
   <div class="wrap layout">
     <article class="prose reveal">
-      <img src="<?= e(img($s['img'])) ?>"<?= img_attrs($s['img']) ?> alt="<?= e($s['title']) ?>" fetchpriority="high">
+      <?= picture($s['img'], (string)$s['title'], ['fetchpriority' => 'high', 'decoding' => 'async']) ?>
       <p class="lead"><?= e($s['lead']) ?></p>
 
       <?php /* baza varsa mətn, yoxsa config.php-dəki hazır bölmələr */ ?>

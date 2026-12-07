@@ -216,7 +216,7 @@ $others = array_slice($others, 0, 3, true);
       <?php foreach ($others as $oslug => $o): ?>
         <article class="news reveal">
           <a class="news-img" href="<?= e(url('/xeberler/' . $oslug)) ?>">
-            <?php $__oc = news_cover($o); ?><img src="<?= e(img($__oc)) ?>"<?= img_attrs($__oc) ?> alt="<?= e($o['title']) ?>" loading="lazy">
+            <?php $__oc = news_cover($o); ?><?= picture($__oc, (string)$o['title'], ['loading' => 'lazy', 'decoding' => 'async']) ?>
           </a>
           <div class="news-body">
             <span class="tag"><?= e(t(news_is_own($o) ? 'news.tag.article' : 'news.tag')) ?></span>

@@ -87,7 +87,11 @@ $noAlt = 0; $noDim = 0; $noLazy = 0;
 foreach ($imgs[0] as $t) {
     if (!preg_match('~\balt=~i', $t)) $noAlt++;
     if (!preg_match('~\bwidth=~i', $t) || !preg_match('~\bheight=~i', $t)) $noDim++;
-    if (!preg_match('~\bloading=~i', $t)) $noLazy++;
+    /* `fetchpriority="high"` olan şəkil QƏSDƏN tənbəl deyil: o, ekranın
+       yuxarısındadır və LCP elementidir — onu gecikdirmək ziyandır.
+       06.12.2026-da hero fonu real `<img>`-ə çevriləndə bu yoxlama onu
+       «lazy yoxdur» sayıb xəbərdarlıq verirdi. */
+    if (!preg_match('~\bloading=~i', $t) && !preg_match('~fetchpriority\s*=\s*"?high~i', $t)) $noLazy++;
 }
 $tot = count($imgs[0]);
 chk($noAlt === 0, "alt atributu ($tot şəkildən)", $noAlt ? "$noAlt-də yoxdur" : '');

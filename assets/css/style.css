@@ -79,8 +79,12 @@ nav.main a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2p
 /* ---------- HERO (ana səhifə) ---------- */
 .hero{position:relative;color:#fff;overflow:hidden;padding:112px 0 170px}
 .hero-bg{position:absolute;inset:0;z-index:0}
-.hero-bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease, transform 9s linear;transform:scale(1.06)}
+.hero-bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease, transform 9s linear;transform:scale(1.06);overflow:hidden}
 .hero-bg i.on{opacity:1;transform:scale(1.14)}
+/* Birinci slayd real <img>-dir: preload-scanner onu tapsın və fetchpriority
+   işləsin deyə. Fon kimi görünməsi üçün tam örtür. Bax index.php-dəki şərh. */
+.hero-bg i picture{display:block;position:absolute;inset:0}
+.hero-bg i img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,rgba(9,34,53,.94) 0%,rgba(9,34,53,.82) 42%,rgba(15,138,79,.45) 100%)}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:8px 16px;border-radius:100px;font-size:13px;font-weight:700;backdrop-filter:blur(6px)}

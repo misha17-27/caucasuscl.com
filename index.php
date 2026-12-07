@@ -26,11 +26,35 @@ $tick_default = [
 ];
 ?>
 
+<?php
+/* HERO SLAYDERİ — 06.12.2026-da yenidən quruldu.
+ *
+ * Əvvəl üç slayd da CSS `background-image` idi. Üç problem doğururdu:
+ *   1. Brauzerin preload-scanner-i CSS fonunu TAPA BİLMİR — o, yalnız HTML-i
+ *      oxuyur. Şəkil ancaq style.css gəlib tətbiq olunandan sonra növbəyə
+ *      düşürdü: ölçüldü, LCP-nin 1 036 ms-i məhz bu gecikmə idi.
+ *   2. CSS fonuna `fetchpriority` vermək mümkün deyil — prioritet aşağı
+ *      başlayır və yalnız layout-dan sonra qalxır.
+ *   3. Üç fonun HƏR ÜÇÜ eyni anda yüklənirdi (736 KiB), halbuki ikisi
+ *      görünmür — onlar birinci slaydın zolağını oğurlayırdı.
+ *
+ * İndi: birinci slayd real `<img fetchpriority="high">` (preload-scanner onu
+ * dərhal görür), qalan ikisi isə `data-bg` kimi gözləyir və `main.js` onları
+ * yalnız `load`-dan SONRA işə salır. WebP `<picture>` ilə verilir, JPEG
+ * fallback qalır. */
+?>
 <section class="hero">
   <div class="hero-bg">
-    <i class="on" style="background-image:url('<?= e(img('2022/08/slider-1.jpg')) ?>')"></i>
-    <i style="background-image:url('<?= e(img('2022/07/slide3-1.jpg')) ?>')"></i>
-    <i style="background-image:url('<?= e(img('2022/07/slide3-2.jpg')) ?>')"></i>
+    <i class="on">
+      <picture>
+        <source type="image/webp" media="(max-width:700px)" srcset="<?= e(img('2022/08/slider-1-960.webp')) ?>">
+        <source type="image/webp" srcset="<?= e(img('2022/08/slider-1.webp')) ?>">
+        <img src="<?= e(img('2022/08/slider-1.jpg')) ?>" alt="" aria-hidden="true"
+             width="1920" height="889" fetchpriority="high" decoding="async">
+      </picture>
+    </i>
+    <i data-bg="<?= e(img('2022/07/slide3-1.webp')) ?>" data-bg-sm="<?= e(img('2022/07/slide3-1-960.webp')) ?>"></i>
+    <i data-bg="<?= e(img('2022/07/slide3-2.webp')) ?>" data-bg-sm="<?= e(img('2022/07/slide3-2-960.webp')) ?>"></i>
   </div>
   <div class="wrap">
     <div>
@@ -107,7 +131,7 @@ $tick_default = [
         <article class="svc<?= $slug === $last_key ? ' wide' : '' ?> reveal">
           <div class="svc-img">
             <span class="svc-no"><?= e($s['no']) ?></span>
-            <img src="<?= e(img($s['img'])) ?>"<?= img_attrs($s['img']) ?> alt="<?= e($s['title']) ?>" loading="lazy">
+            <?= picture($s['img'], $s['title'], ['loading' => 'lazy', 'decoding' => 'async']) ?>
           </div>
           <div class="svc-body">
             <h3><?= e($s['title']) ?></h3>
@@ -129,7 +153,7 @@ $tick_default = [
 <section class="sec about" id="haqqimizda">
   <div class="wrap about-in">
     <div class="about-media reveal">
-      <img src="<?= e(img('2022/07/about2.jpg')) ?>"<?= img_attrs('2022/07/about2.jpg') ?> alt="<?= e(SITE_NAME) ?>" loading="lazy">
+      <?= picture('2022/07/about2.jpg', SITE_NAME, ['loading' => 'lazy', 'decoding' => 'async']) ?>
       <div class="about-card"><b>2018</b><span><?= e(t('about.start')) ?></span></div>
     </div>
     <div class="reveal">
@@ -177,7 +201,7 @@ $tick_default = [
       <?php foreach (array_slice($NEWS, 0, 3, true) as $slug => $n): ?>
         <article class="news reveal">
           <a class="news-img" href="<?= e(url('/xeberler/' . $slug)) ?>">
-            <?php $__c = news_cover($n); ?><img src="<?= e(img($__c)) ?>"<?= img_attrs($__c) ?> alt="<?= e($n['title']) ?>" loading="lazy">
+            <?php $__c = news_cover($n); ?><?= picture($__c, (string)$n['title'], ['loading' => 'lazy', 'decoding' => 'async']) ?>
           </a>
           <div class="news-body">
             <span class="tag"><?= e(t(news_is_own($n) ? 'news.tag.article' : 'news.tag')) ?></span>
