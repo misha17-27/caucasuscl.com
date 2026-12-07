@@ -54,11 +54,17 @@ echo "ffmpeg: $FF\n\n";
    `q` — WebP keyfiyyəti. 80 fotoda gözlə seçilmir, 72 isə hiss olunur. */
 $JOBS = [
     ['glob' => $IMG . '/services/*.jpg',      'w' => 800,  'q' => 80, 'suffix' => ''],
-    ['glob' => $IMG . '/2022/08/slider-1.jpg', 'w' => 1920, 'q' => 78, 'suffix' => ''],
-    ['glob' => $IMG . '/2022/08/slider-1.jpg', 'w' => 960,  'q' => 78, 'suffix' => '-960'],
-    ['glob' => $IMG . '/2022/07/slide3-*.jpg', 'w' => 1920, 'q' => 78, 'suffix' => ''],
-    ['glob' => $IMG . '/2022/07/slide3-*.jpg', 'w' => 960,  'q' => 78, 'suffix' => '-960'],
     ['glob' => $IMG . '/news/*.jpg',          'w' => 800,  'q' => 80, 'suffix' => ''],
+    /* Köhnə WordPress qovluqları — hero fonları buradadır, tam eni tutur. */
+    ['glob' => $IMG . '/2022/*/*.jpg',        'w' => 1920, 'q' => 78, 'suffix' => ''],
+    /* Slayder və bölmə fonlarının dar ekran variantı. */
+    ['glob' => $IMG . '/2022/08/slider-1.jpg', 'w' => 960, 'q' => 78, 'suffix' => '-960'],
+    ['glob' => $IMG . '/2022/07/slide3-*.jpg', 'w' => 960, 'q' => 78, 'suffix' => '-960'],
+    /* Kök qovluq: müştəri loqoları və bir neçə köhnə üz qabığı.
+       800 seçildi, çünki bunlardan bəziləri kart şəkli kimi də çıxır
+       (kartın ən böyük göstərilməsi 466 CSS px / 674 cihaz pikselidir). */
+    ['glob' => $IMG . '/*.jpg',               'w' => 800,  'q' => 82, 'suffix' => '',
+     'skip' => '~/og-~i'],   // sosial kart TOXUNULMUR: o, 1200×630 olmalıdır
 ];
 
 $made = $skipped = 0;
@@ -66,6 +72,7 @@ $before = $after = 0;
 
 foreach ($JOBS as $job) {
     foreach (glob($job['glob']) ?: [] as $src) {
+        if (!empty($job['skip']) && preg_match($job['skip'], str_replace('\\', '/', $src))) continue;
         $dst = preg_replace('~\.jpe?g$~i', $job['suffix'] . '.webp', $src);
         if ($dst === null || $dst === $src) continue;
 

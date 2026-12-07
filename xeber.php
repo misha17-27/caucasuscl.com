@@ -130,7 +130,7 @@ $others = array_slice($others, 0, 3, true);
 ?>
 
 <section class="phero">
-  <div class="phero-bg" style="background-image:url('<?= e(img(news_cover($n))) ?>')"></div>
+  <div class="phero-bg" style="background-image:url('<?= e(img_best(news_cover($n))) ?>')"></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="<?= e(t('nav.crumbs')) ?>">
       <a href="<?= e(url('/')) ?>"><?= e(t('nav.home')) ?></a><span>/</span>

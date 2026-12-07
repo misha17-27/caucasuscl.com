@@ -447,6 +447,23 @@ function img_webp(string $file, string $suffix = ''): string {
 }
 
 /**
+ * CSS `background-image` ÜÇÜN ən yaxşı variant: WebP varsa onun ünvanı.
+ *
+ * CSS fonunda format seçimi (`<source type>`) mümkün deyil, ona görə birbaşa
+ * WebP verilir. Risk yoxdur: WebP 2020-dən bəri bütün brauzerlərdə işləyir,
+ * üstəlik `.phero`-nun altında `var(--navy-d)` rəngi var, yəni şəkil
+ * yüklənməsə də başlıq oxunaqlı qalır.
+ *
+ * NİYƏ LAZIM OLDU: 06.12.2026-da `<picture>` əlavə olunandan sonra xidmət
+ * səhifəsi şəkli İKİ DƏFƏ endirirdi — `.phero-bg` fonu JPEG-i, `<picture>`
+ * isə WebP-ni. Ölçüldü: LCP 3,1 s-dən 4,2 s-ə qalxmışdı.
+ */
+function img_best(string $file): string {
+    $webp = img_webp($file);
+    return img($webp !== '' ? $webp : $file);
+}
+
+/**
  * `<picture>` bloku: WebP varsa onu verir, JPEG isə fallback olaraq qalır.
  *
  * 06.12.2026-da əlavə olundu. Ölçmə: xidmət şəkilləri 1600×1000 JPEG idi

@@ -59,7 +59,7 @@ $next = $i < count($keys) - 1 ? $keys[$i + 1] : null;
 ?>
 
 <section class="phero">
-  <div class="phero-bg" style="background-image:url('<?= e(img($s['img'])) ?>')"></div>
+  <div class="phero-bg" style="background-image:url('<?= e(img_best($s['img'])) ?>')"></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="<?= e(t('nav.crumbs')) ?>">
       <a href="<?= e(url('/')) ?>"><?= e(t('nav.home')) ?></a><span>/</span>

@@ -12,7 +12,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 
 <section class="phero">
-  <div class="phero-bg" style="background-image:url('<?= e(img('2022/07/slide3-1.jpg')) ?>')"></div>
+  <div class="phero-bg" style="background-image:url('<?= e(img_best('2022/07/slide3-1.jpg')) ?>')"></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="<?= e(t('nav.crumbs')) ?>">
       <a href="<?= e(url('/')) ?>"><?= e(t('nav.home')) ?></a><span>/</span><span><?= e(t('nav.news')) ?></span>
