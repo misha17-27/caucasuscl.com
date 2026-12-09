@@ -73,7 +73,10 @@ $tick_default = [
     </div>
 
     <form class="quote" method="post" action="#sorgu" id="sorgu">
-      <h3><?= e(t('quote.title')) ?></h3>
+<?php /* Başlıq teqi DEYİL: bu, formanın adıdır, sənədin bölməsi deyil.
+         Əvvəl `<h3>` idi və `<h1>`-dən dərhal sonra gəlirdi — yəni h2
+         səviyyəsi atlanırdı. Görünüş eyni qalır (bax .quote .quote-title). */ ?>
+      <div class="quote-title"><?= e(t('quote.title')) ?></div>
       <p><?= e(t('quote.text')) ?></p>
 
       <?php if ($form['status'] === 'ok'): ?>

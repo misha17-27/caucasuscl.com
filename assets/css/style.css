@@ -3,7 +3,7 @@
    ========================================================================== */
 
 :root{
-  --green:#0f8a4f; --green-d:#0a6b3d; --green-l:#e8f5ee;
+  --green:#0e8148; --green-d:#0a6b3d; --green-l:#e8f5ee;
   --navy:#0e2f47; --navy-d:#092235; --navy-l:#1b4763;
   --gold:#f5c518;
   --ink:#0f1c26; --muted:#5b6f7d; --line:#e3eaee; --bg:#f7f9fa; --white:#fff;
@@ -99,7 +99,10 @@ nav.main a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2p
 
 /* ---------- SÜRƏTLİ SORĞU FORMU ---------- */
 .quote{background:#fff;color:var(--ink);border-radius:22px;padding:30px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
-.quote h3{font-size:21px;margin-bottom:6px}
+/* `.quote-title` — əvvəl `<h3>` idi, lakin o, `<h1>`-dən sonra h2-ni
+   atlayırdı (forma adı sənədin bölməsi deyil). Görünüş eyni saxlanılır:
+   başlıq teqinin öz qalın şrifti və sətir hündürlüyü açıq yazılır. */
+.quote h3,.quote .quote-title{font-size:21px;margin-bottom:6px;font-weight:700;line-height:1.2}
 .quote>p{font-size:14px;color:var(--muted);margin-bottom:20px}
 .field{margin-bottom:13px}
 .field label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px}
@@ -260,7 +263,7 @@ nav.main a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2p
 .side-nav a{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--navy);transition:.22s;line-height:1.35}
 .side-nav a:hover{background:var(--green-l);color:var(--green-d)}
 .side-nav a.on{background:var(--green);color:#fff}
-.side-nav i{font-style:normal;font-size:12px;font-weight:800;opacity:.6;padding-top:2px}
+.side-nav i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted);padding-top:2px}
 .side-cta{background:linear-gradient(160deg,var(--navy),var(--navy-l));color:#fff;border:0}
 
 /* Xidmət səhifəsindəki sual-cavab bloku */

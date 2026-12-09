@@ -1,13 +1,13 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/functions.php';
 
-/* Ünvanın kanonikliyi — hər hansı çıxışdan ƏVVƏL olmalıdır, çünki funksiya
-   lazım gələndə 301 və ya 404 göndərir. Bax functions.php → request_guard(). */
+/* ÃœnvanÄ±n kanonikliyi â€” hÉ™r hansÄ± Ã§Ä±xÄ±ÅŸdan ÆVVÆL olmalÄ±dÄ±r, Ã§Ã¼nki funksiya
+   lazÄ±m gÉ™lÉ™ndÉ™ 301 vÉ™ ya 404 gÃ¶ndÉ™rir. Bax functions.php â†’ request_guard(). */
 request_guard();
 
 if (!defined('PAGE_KEY'))   define('PAGE_KEY', '');
-if (!isset($page_title))    $page_title = SITE_NAME . ' — ' . cms_text('site_slogan', SITE_SLOGAN);
+if (!isset($page_title))    $page_title = SITE_NAME . ' â€” ' . cms_text('site_slogan', SITE_SLOGAN);
 if (!isset($page_desc))     $page_desc  = t('page.svc.text');
 if (!isset($page_canonical)) $page_canonical = (string)($seo['canonical'] ?? '');
 if (!isset($page_robots))    $page_robots    = (string)($seo['robots'] ?? '');
@@ -44,23 +44,23 @@ $__og    = og_image($page_image);
 <meta name="twitter:image" content="<?= e($__og['url']) ?>">
 <meta name="theme-color" content="#092235">
 <?php
-/* hreflang YALNIZ indekslənən səhifələrdə.
-   06.12.2026-da tapıldı: `noindex` verilən 404 səhifəsi də dil alternativləri
-   elan edirdi — `/yoxdur-xyz/` üçün `hreflang="ru"` canlı `/ru/novosti/`
-   bölməsini göstərirdi. Yəni Google-a «bu işləyən bölmə mövcud olmayan
-   səhifənin tərcüməsidir» deyilirdi, az və x-default isə 404-ün özünə
-   işarə edirdi. Qarşılıqlılıq da pozulurdu: hədəf səhifə geri işarə etmir. */
+/* hreflang YALNIZ indekslÉ™nÉ™n sÉ™hifÉ™lÉ™rdÉ™.
+   06.12.2026-da tapÄ±ldÄ±: `noindex` verilÉ™n 404 sÉ™hifÉ™si dÉ™ dil alternativlÉ™ri
+   elan edirdi â€” `/yoxdur-xyz/` Ã¼Ã§Ã¼n `hreflang="ru"` canlÄ± `/ru/novosti/`
+   bÃ¶lmÉ™sini gÃ¶stÉ™rirdi. YÉ™ni Google-a Â«bu iÅŸlÉ™yÉ™n bÃ¶lmÉ™ mÃ¶vcud olmayan
+   sÉ™hifÉ™nin tÉ™rcÃ¼mÉ™sidirÂ» deyilirdi, az vÉ™ x-default isÉ™ 404-Ã¼n Ã¶zÃ¼nÉ™
+   iÅŸarÉ™ edirdi. QarÅŸÄ±lÄ±qlÄ±lÄ±q da pozulurdu: hÉ™dÉ™f sÉ™hifÉ™ geri iÅŸarÉ™ etmir. */
 if (strpos((string)$page_robots, 'noindex') === false):
     foreach (array_keys(LANGS) as $lc): ?>
 <link rel="alternate" hreflang="<?= e($lc) ?>" href="<?= e(abs_url(lang_switch_url($lc))) ?>">
 <?php endforeach; ?>
 <link rel="alternate" hreflang="x-default" href="<?= e(abs_url(lang_switch_url(LANG_DEFAULT))) ?>">
 <?php endif; ?>
-<?php /* Favicon. Köhnə variantda bura bütün üfüqi loqo (Caucasus-1.svg) qoyulmuşdu —
-         16 pikseldə oxunmayan ləkəyə çevrilirdi. İndi loqonun emblemi bütöv
-         götürülür (halqa, qlobus, təyyarə, yük maşını), mətn hissəsi atılır.
-         Fayllar skriptlə qurulur, əl ilə redaktə edilmir — bax favicon.svg-dəki şərh.
-         /favicon.ico kökdədir: brauzerlər və botlar onu teqdən asılı olmadan istəyir. */ ?>
+<?php /* Favicon. KÃ¶hnÉ™ variantda bura bÃ¼tÃ¼n Ã¼fÃ¼qi loqo (Caucasus-1.svg) qoyulmuÅŸdu â€”
+         16 pikseldÉ™ oxunmayan lÉ™kÉ™yÉ™ Ã§evrilirdi. Ä°ndi loqonun emblemi bÃ¼tÃ¶v
+         gÃ¶tÃ¼rÃ¼lÃ¼r (halqa, qlobus, tÉ™yyarÉ™, yÃ¼k maÅŸÄ±nÄ±), mÉ™tn hissÉ™si atÄ±lÄ±r.
+         Fayllar skriptlÉ™ qurulur, É™l ilÉ™ redaktÉ™ edilmir â€” bax favicon.svg-dÉ™ki ÅŸÉ™rh.
+         /favicon.ico kÃ¶kdÉ™dir: brauzerlÉ™r vÉ™ botlar onu teqdÉ™n asÄ±lÄ± olmadan istÉ™yir. */ ?>
 <link rel="icon" href="<?= e(img('favicon.svg')) ?>" type="image/svg+xml">
 <link rel="icon" href="<?= e(BASE_URL . '/favicon.ico') ?>" sizes="32x32">
 <link rel="icon" href="<?= e(img('favicon-96.png')) ?>" type="image/png" sizes="96x96">
@@ -69,7 +69,7 @@ if (strpos((string)$page_robots, 'noindex') === false):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(BASE_URL . '/assets/css/style.css') ?>?v=20">
+<link rel="stylesheet" href="<?= e(BASE_URL . '/assets/css/style.css') ?>?v=21">
 <?php if (turnstile_on()): ?>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <?php endif; ?>
@@ -82,8 +82,8 @@ if (strpos((string)$page_robots, 'noindex') === false):
 <div class="topbar">
   <div class="wrap">
     <div class="tb"><?= icon('pin') ?> <?= e($CONTACT['city']) ?>, <?= e($CONTACT['address']) ?></div>
-    <div class="tb"><?= icon('phone') ?> <b><?= e($CONTACT['phone']) ?></b> — <?= e(t('top.support')) ?></div>
-    <div class="tb"><?= icon('clock') ?> <?= e($CONTACT['hours_week']) ?> · <?= e($CONTACT['hours_sat']) ?></div>
+    <div class="tb"><?= icon('phone') ?> <b><?= e($CONTACT['phone']) ?></b> â€” <?= e(t('top.support')) ?></div>
+    <div class="tb"><?= icon('clock') ?> <?= e($CONTACT['hours_week']) ?> Â· <?= e($CONTACT['hours_sat']) ?></div>
     <div class="right"><?= lang_selector('dark') ?></div>
   </div>
 </div>
