@@ -23,7 +23,8 @@ $s = $SERVICES[$slug];
 $active_service = $slug;
 
 define('PAGE_KEY', 'services');
-$page_title = $s['meta_title'] ?? ($s['title'] . ' | ' . SITE_NAME);
+/* Brend quyruğu YOXDUR — bax tools/import-articles.php-dəki şərh. */
+$page_title = trim((string)($s['meta_title'] ?? '')) !== '' ? (string)$s['meta_title'] : (string)$s['title'];
 $page_desc  = $s['meta_desc'] ?? excerpt($s['lead'], 155);
 $page_image = (string)($s['img'] ?? '');
 $page_ld = [

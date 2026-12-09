@@ -88,7 +88,13 @@ foreach ($db->query("SELECT lang, tkey, slug FROM news WHERE tkey <> ''") as $r)
 }
 
 $LANGS = ['az', 'ru', 'en'];
-$SUFFIX = ' - Caucasuscl';
+/* BREND QUYRUĞU YOXDUR. 06.12.2026-a qədər burada ' - Caucasuscl' idi və
+   `meta_title`-a şərtsiz əlavə olunurdu. Ölçüldü: 228 başlıqdan 148-i 60
+   simvoldan uzun idi, LAKİN 104-ü YALNIZ bu quyruğa görə — mətni dəyişmədən,
+   sadəcə quyruğu atmaqla sığışırlar. Brend itmir: `og:site_name` və
+   `WebSite.name` onu daşıyır, domen isə nəticənin üstündə onsuz da yazılır.
+   Mövcud sətirlər `tools/strip-title-brand.php` ilə təmizləndi. */
+$SUFFIX = '';
 
 /* Fayldaki məqalələr də xəritəyə düşür: bazada hələ yoxdursa, importer onları
    `slug = key` kimi yazacaq, yəni ünvan indidən məlumdur. Bazadakı qeyd

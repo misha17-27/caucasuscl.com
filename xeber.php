@@ -33,7 +33,8 @@ if ($slug === '' || !isset($NEWS[$slug])) {
 $n = $NEWS[$slug];
 
 define('PAGE_KEY', 'news');
-$page_title = trim((string)($n['meta_title'] ?? '')) !== '' ? $n['meta_title'] : $n['title'] . ' | ' . SITE_NAME;
+/* Brend quyruğu YOXDUR — bax tools/import-articles.php-dəki şərh. */
+$page_title = trim((string)($n['meta_title'] ?? '')) !== '' ? $n['meta_title'] : (string)$n['title'];
 $page_desc  = trim((string)($n['meta_desc'] ?? '')) !== '' ? $n['meta_desc'] : excerpt($n['excerpt'], 155);
 /* Öz üz qabığı varsa paylaşımda o göstərilir; yoxdursa brendli 1200x630
    kart — bütün xəbərlər üçün ümumi şəkil paylaşımda zəif görünür. */
